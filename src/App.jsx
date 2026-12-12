@@ -12,6 +12,8 @@ import DrugLibraryView from './views/DrugLibraryView.jsx'
 import CompareView from './views/CompareView.jsx'
 import CheatSheetView from './views/CheatSheetView.jsx'
 import AboutView from './views/AboutView.jsx'
+import CheckView from './views/CheckView.jsx'
+import { contentLoadFailed } from './data/settings.js'
 import { scrollBehavior } from './lib/motion.js'
 
 // Human-readable names per route, for the document title and the SPA route announcer.
@@ -24,6 +26,7 @@ const ROUTE_TITLES = [
   [/^\/compare$/, 'Comparisons'],
   [/^\/cheatsheet\//, 'Cheat sheet'],
   [/^\/about$/, 'Sources'],
+  [/^\/check$/, 'Content check'],
 ]
 const routeName = (path) => (ROUTE_TITLES.find(([re]) => re.test(path)) || [, 'Overview'])[1]
 
@@ -117,6 +120,11 @@ export default function App() {
       <Sidebar open={menuOpen} onNavigate={closeMenu} onOpenSearch={() => setSearchOpen(true)} />
 
       <main className="main" id="main" ref={mainRef} tabIndex={-1}>
+        {contentLoadFailed && (
+          <div className="card load-error" role="alert">
+            Some of the module content could not be loaded. Check your connection and refresh the page.
+          </div>
+        )}
         <Routes>
           <Route path="/" element={<HomeView />} />
           <Route path="/learn/:conditionId" element={<LearnView />} />
@@ -127,6 +135,7 @@ export default function App() {
           <Route path="/compare" element={<CompareView />} />
           <Route path="/cheatsheet/:conditionId" element={<CheatSheetView />} />
           <Route path="/about" element={<AboutView />} />
+          <Route path="/check" element={<CheckView />} />
         </Routes>
       </main>
 

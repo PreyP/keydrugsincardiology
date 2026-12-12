@@ -96,9 +96,11 @@ cases), is what a generic pharmacology resource cannot truthfully copy.
 
 **Authoring model**
 
-- All teaching content is plain JavaScript data objects under `src/data/`
-  (`drugClasses.js`, `conditions.js`, `glossary.js`, `comparisons.js`,
-  `simulations.js`), so content can be extended without UI changes.
+- All teaching content is plain JSON under `docs/content/`, edited without code
+  through the form-based editor at `<site>/admin/` (Sveltia CMS; guide in
+  `EDITING.md`). The site reads it at runtime, so an edit goes live on GitHub
+  Pages with no build step, and broken entries are skipped and listed on the
+  content check page (`#/check`) instead of breaking the site.
 
 **Undecided / not yet established - do not invent**
 

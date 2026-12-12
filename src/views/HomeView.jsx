@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { conditions, conditionById, categories } from '../data/conditions.js'
+import { conditions, conditionById, categories, categoryOrder } from '../data/conditions.js'
+import { settings } from '../data/settings.js'
 import { drugClasses } from '../data/drugClasses.js'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import FeedbackForm from '../components/FeedbackForm.jsx'
@@ -7,7 +8,7 @@ import ModuleMap from '../components/ModuleMap.jsx'
 import { useProgress } from '../hooks/useProgress.js'
 import { ClipboardCheck, Timer, ChevronRight, Pill, Route, Check } from '../components/Icons.jsx'
 
-const catOrder = ['ischemic', 'rhythm', 'pump']
+const catOrder = categoryOrder
 
 function readLast() {
   try {
@@ -48,10 +49,7 @@ export default function HomeView() {
       </div>
 
       <h1>Key Drugs in Cardiology</h1>
-      <p className="byline">
-        This module was created by Prey Patel and Md Riaz Mahmud (MD Class of 2028) with support
-        from Dr. Amar Thakrar.
-      </p>
+      {settings.homeByline && <p className="byline">{settings.homeByline}</p>}
       <p className="lead">
         An interactive module for learning cardiology pharmacotherapy the way it is prescribed:
         organized by the condition you are treating. Review each drug class with its indications,

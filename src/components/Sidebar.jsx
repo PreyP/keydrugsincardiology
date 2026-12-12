@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
-import { conditions, categories } from '../data/conditions.js'
+import { conditions, categories, categoryOrder } from '../data/conditions.js'
 import HowToUse from './HowToUse.jsx'
 import { Home, Book, ClipboardCheck, Timer, Pill, Compare } from './Icons.jsx'
 
-const catOrder = ['ischemic', 'rhythm', 'pump']
+const catOrder = categoryOrder
 
 const isMac =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '')
