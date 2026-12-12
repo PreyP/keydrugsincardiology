@@ -1,0 +1,1 @@
+Sveltia CMS 5.7.5 (https://sveltiacms.app), MIT licence. Vendored copy from the npm package @sveltia/cms dist/ folder (source maps removed). See README 'Updating the editor' before replacing.

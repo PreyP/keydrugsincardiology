@@ -1,0 +1,432 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.7.5/schema/sveltia-cms.json
+#
+# Configuration for the content editing page at <site>/admin/ (Sveltia CMS).
+# Each section below is one JSON file in docs/content/. Saving in the editor
+# commits the change to GitHub, and GitHub Pages publishes it about a minute later.
+#
+# The repo name below is only a fallback: on <owner>.github.io/<repo>/admin/
+# the page works out the repo from its own address (see admin/index.html), so
+# moving the repo to another account needs no change here.
+
+backend:
+  name: github
+  repo: PreyP/keydrugsincardiology
+  auth_methods: [token]
+
+publish_mode: simple
+app_title: Key Drugs in Cardiology · Editor
+media_folder: docs/media
+public_folder: media
+
+editor:
+  preview: false
+
+output:
+  omit_empty_optional_fields: true
+  json:
+    indent_style: space
+    indent_size: 2
+
+collections:
+  # ------------------------------------------------------------ Drug classes
+  - name: drugs
+    label: Drug classes
+    label_singular: Drug class
+    icon: medication
+    description: Every drug class in the module. Add a new one here, then add it to a condition under Conditions > Drug classes for this condition.
+    file: docs/content/drugs.json
+    format: json
+    identifier_field: name
+    summary: '{{name}}'
+    sortable_fields: [name, shortName]
+    fields:
+      - name: id
+        label: Short ID
+        widget: string
+        hint: Lowercase letters, numbers and hyphens only, e.g. `beta-blocker`. Used in web links and to connect content together. Do not change it after the item is in use.
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and hyphens only (e.g. beta-blocker).']
+      - { name: name, label: Full name, widget: string, hint: 'e.g. Beta-adrenergic receptor blockers' }
+      - { name: shortName, label: Short name, widget: string, hint: 'Shown on tags and in lists, e.g. Beta blockers' }
+      - { name: monogram, label: Badge letters, widget: string, required: false, hint: '2 or 3 characters shown in the round badge, e.g. BB. Left blank, the first two letters of the short name are used.' }
+      - { name: badges, label: Highlight tags, widget: list, required: false, hint: 'Optional small tags next to the name, e.g. GDMT pillar. Click Add for each one.' }
+      - { name: examples, label: Example drugs, widget: list, hint: Click Add for each drug. }
+      - { name: mechanism, label: Mechanism, widget: text }
+      - name: indications
+        label: Indications
+        widget: list
+        field: { name: item, label: Indication, widget: text }
+      - name: dosing
+        label: Dosing
+        widget: list
+        required: false
+        field: { name: item, label: Dosing line, widget: text }
+      - name: sideEffects
+        label: Side effects
+        widget: list
+        summary: '{{text}}'
+        fields:
+          - { name: text, label: Side effect, widget: text }
+          - { name: caution, label: Flag as a caution (shown in red), widget: boolean, default: false, required: false }
+      - name: trials
+        label: Landmark trials
+        widget: list
+        required: false
+        hint: Only trials named in the source lectures.
+        summary: '{{name}}'
+        fields:
+          - { name: name, label: Trial name, widget: string }
+          - { name: takeaway, label: Takeaway, widget: text }
+      - name: pearls
+        label: Teaching pearls
+        widget: list
+        required: false
+        field: { name: item, label: Pearl, widget: text }
+
+  # -------------------------------------------------------------- Conditions
+  - name: conditions
+    label: Conditions
+    label_singular: Condition
+    icon: cardiology
+    description: Each condition has its own Learn and Practice pages, a sample case, and practice cases.
+    file: docs/content/conditions.json
+    format: json
+    identifier_field: name
+    summary: '{{name}}'
+    fields:
+      - name: id
+        label: Short ID
+        widget: string
+        hint: Lowercase letters, numbers and hyphens only, e.g. `heart-failure`. Used in web links (…/learn/heart-failure). Do not change it after the condition is in use.
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and hyphens only (e.g. beta-blocker).']
+      - { name: name, label: Name, widget: string }
+      - { name: shortName, label: Short name, widget: string, required: false, hint: 'Used in tight spaces, e.g. ACS. Left blank, the full name is used.' }
+      - name: category
+        label: Category
+        widget: relation
+        collection: categories
+        value_field: id
+        display_fields: [label]
+        search_fields: [label]
+      - { name: oneLiner, label: One-line summary, widget: string, hint: Shown on the overview card. }
+      - { name: overview, label: Overview, widget: text }
+      - name: mnemonic
+        label: Mnemonic
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: label, label: Mnemonic, widget: string, required: false }
+          - { name: expansion, label: What it stands for, widget: text, required: false }
+      - name: drugClassIds
+        label: Drug classes for this condition
+        widget: relation
+        collection: drugs
+        value_field: id
+        display_fields: [name]
+        search_fields: [name, shortName]
+        multiple: true
+        hint: Pick from the Drug classes section. To add a drug that is not listed, create it under Drug classes first.
+      - name: sampleCase
+        label: Sample case (Learn page)
+        widget: object
+        collapsed: true
+        fields:
+          - { name: title, label: Case title, widget: string }
+          - { name: vignette, label: Presentation, widget: text }
+          - { name: exam, label: Examination, widget: text, required: false }
+          - &ecg
+            name: ecg
+            label: ECG
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - { name: src, label: ECG image, widget: image, required: false, hint: Upload a de-identified image (JPG, PNG or WebP). }
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: caption, label: Caption, widget: string, required: false }
+              - { name: note, label: Note, widget: text, required: false }
+              - name: interpretation
+                label: Interpretation points
+                widget: list
+                required: false
+                field: { name: item, label: Point, widget: text }
+          - name: walkthrough
+            label: Walkthrough questions
+            widget: list
+            summary: '{{prompt}}'
+            fields:
+              - { name: prompt, label: Question, widget: text }
+              - { name: answer, label: Answer, widget: text }
+      - name: practiceCases
+        label: Practice cases (Practice page)
+        widget: list
+        summary: '{{title}}'
+        collapsed: true
+        fields:
+          - { name: title, label: Case title, widget: string }
+          - { name: vignette, label: Case summary, widget: text }
+          - { name: id, label: Case ID (optional), widget: string, required: false, hint: Leave blank for new cases. }
+          - name: questions
+            label: Questions
+            widget: list
+            typeKey: type
+            collapsed: true
+            types:
+              - name: mc
+                label: Multiple choice
+                summary: '{{stem}}'
+                fields:
+                  - &stem { name: stem, label: Question, widget: text }
+                  - &choices
+                    name: choices
+                    label: Choices
+                    widget: list
+                    min: 2
+                    max: 6
+                    hint: In order, A first. Keep them similar in length so the length does not give the answer away.
+                    field: { name: item, label: Choice, widget: string }
+                  - &answer
+                    name: answer
+                    label: Correct answer
+                    widget: select
+                    hint: The position of the correct choice in the list above.
+                    options:
+                      - { label: A (1st choice), value: 0 }
+                      - { label: B (2nd choice), value: 1 }
+                      - { label: C (3rd choice), value: 2 }
+                      - { label: D (4th choice), value: 3 }
+                      - { label: E (5th choice), value: 4 }
+                      - { label: F (6th choice), value: 5 }
+                  - &explanation { name: explanation, label: Explanation, widget: text }
+                  - &qid { name: id, label: Link ID (optional), widget: string, required: false, hint: 'Only needed if a glossary term links straight to this question, e.g. q-ivabradine.' }
+                  - *ecg
+              - name: free
+                label: Short answer
+                summary: '{{stem}}'
+                fields:
+                  - *stem
+                  - { name: modelAnswer, label: Model answer, widget: text }
+                  - { name: hint, label: Hint, widget: text, required: false }
+                  - *qid
+                  - *ecg
+                  - name: video
+                    label: Video
+                    widget: object
+                    required: false
+                    collapsed: true
+                    fields:
+                      - { name: title, label: Title, widget: string, required: false }
+                      - { name: src, label: Video file, widget: file, required: false, hint: 'Optional. Leave empty to show the note below as a placeholder.' }
+                      - { name: note, label: Placeholder note, widget: string, required: false }
+              - name: flash
+                label: Flashcard
+                summary: '{{front}}'
+                fields:
+                  - { name: front, label: Front, widget: text }
+                  - { name: back, label: Back, widget: text }
+                  - *qid
+
+  # ---------------------------------------------------------- Test questions
+  - name: test-questions
+    label: Test questions
+    label_singular: Test question
+    icon: timer
+    description: The timed "Test my knowledge" bank. Each test draws a shuffled mix of these.
+    file: docs/content/test-questions.json
+    format: json
+    identifier_field: stem
+    summary: '{{stem}}'
+    sortable_fields: [conditionId, stem]
+    view_groups:
+      - { label: Condition, field: conditionId }
+    fields:
+      - name: conditionId
+        label: Condition
+        widget: relation
+        collection: conditions
+        value_field: id
+        display_fields: [name]
+        search_fields: [name]
+      - *stem
+      - *choices
+      - *answer
+      - *explanation
+
+  # ---------------------------------------------------------------- Glossary
+  - name: glossary
+    label: Glossary
+    label_singular: Glossary term
+    icon: dictionary
+    description: Terms that show a definition bubble wherever they appear in the text.
+    file: docs/content/glossary.json
+    format: json
+    identifier_field: term
+    summary: '{{term}}'
+    sortable_fields: [term]
+    fields:
+      - { name: term, label: Term, widget: string, hint: 'Matched anywhere in the module text, ignoring capitals.' }
+      - { name: aliases, label: Other spellings or forms, widget: list, required: false, hint: 'Click Add for each one, e.g. remodelling, cardiac remodeling.' }
+      - { name: def, label: Definition, widget: text, hint: Keep it to one or two sentences. }
+      - name: linkDrug
+        label: Link to a drug class (optional)
+        widget: relation
+        collection: drugs
+        value_field: id
+        display_fields: [name]
+        search_fields: [name, shortName]
+        required: false
+      - name: linkCondition
+        label: Link to a condition (optional)
+        widget: relation
+        collection: conditions
+        value_field: id
+        display_fields: [name]
+        search_fields: [name]
+        required: false
+        hint: Used only if no drug class is linked above.
+      - name: practice
+        label: '"Practise" link to a condition (optional)'
+        widget: relation
+        collection: conditions
+        value_field: id
+        display_fields: [name]
+        search_fields: [name]
+        required: false
+      - { name: questionId, label: Practice question link ID (optional), widget: string, required: false, hint: 'The Link ID of a practice question, to jump straight to it.' }
+      - { name: id, label: Term ID (optional), widget: string, required: false, hint: Leave blank for new terms. }
+
+  # ------------------------------------------------------- Comparison tables
+  - name: comparisons
+    label: Comparison tables
+    label_singular: Comparison table
+    icon: table
+    description: Side-by-side tables, shown on the Compare page and on the Learn pages of the conditions they are linked to.
+    file: docs/content/comparisons.json
+    format: json
+    identifier_field: title
+    summary: '{{title}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: blurb, label: Short description, widget: text, required: false }
+      - name: related
+        label: Show on these conditions
+        widget: relation
+        collection: conditions
+        value_field: id
+        display_fields: [name]
+        search_fields: [name]
+        multiple: true
+        required: false
+      - name: headers
+        label: Column headings
+        widget: list
+        hint: Left to right. The first heading can be left blank when the first column holds row labels.
+        field: { name: item, label: Heading, widget: string, required: false }
+      - name: rows
+        label: Rows
+        widget: list
+        hint: Each row needs one cell per column heading, left to right.
+        fields:
+          - name: cells
+            label: Cells
+            widget: list
+            field: { name: item, label: Cell, widget: text, required: false }
+      - { name: id, label: Table ID (optional), widget: string, required: false, hint: Leave blank for new tables. }
+
+  - divider: true
+
+  # -------------------------------------------------- Branching cases (advanced)
+  - name: simulations
+    label: Branching cases (advanced)
+    label_singular: Branching case
+    icon: account_tree
+    description: 'Choose-your-path cases on the Practice page. Each step has choices, and each choice names the step it leads to (by Step ID). Open /#/check on the site after saving to make sure every step connects.'
+    file: docs/content/simulations.json
+    format: json
+    identifier_field: title
+    summary: '{{title}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: conditionId
+        label: Condition
+        widget: relation
+        collection: conditions
+        value_field: id
+        display_fields: [name]
+        search_fields: [name]
+      - { name: intro, label: Introduction, widget: text }
+      - { name: start, label: First step ID, widget: string, hint: The Step ID of the step the case starts on. }
+      - name: nodes
+        label: Steps
+        widget: list
+        summary: '{{id}}: {{prompt}}'
+        collapsed: true
+        fields:
+          - { name: id, label: Step ID, widget: string, hint: 'A short name for this step, e.g. rate-control. Choices use it to point here.' }
+          - { name: prompt, label: Text, widget: text, hint: 'The question for this step, or the closing summary if it is an ending.' }
+          - { name: terminal, label: This step is an ending, widget: boolean, default: false, required: false }
+          - name: tone
+            label: Ending tone
+            widget: select
+            required: false
+            hint: For endings only. Colours the closing summary.
+            options:
+              - { label: Good, value: good }
+              - { label: Neutral, value: neutral }
+              - { label: Reconsider, value: bad }
+          - name: choices
+            label: Choices (leave empty for an ending)
+            widget: list
+            required: false
+            summary: '{{label}} → {{next}}'
+            fields:
+              - { name: label, label: Choice text, widget: string }
+              - name: tone
+                label: Was this a good choice?
+                widget: select
+                options:
+                  - { label: Good, value: good }
+                  - { label: Neutral, value: neutral }
+                  - { label: Reconsider, value: bad }
+              - { name: feedback, label: Feedback shown after choosing, widget: text }
+              - { name: next, label: Goes to step ID, widget: string }
+      - { name: id, label: Case ID (optional), widget: string, required: false, hint: Leave blank for new cases. }
+
+  # -------------------------------------------------------------- Categories
+  - name: categories
+    label: Categories
+    label_singular: Category
+    icon: category
+    description: The groups conditions are listed under, in this order.
+    file: docs/content/categories.json
+    format: json
+    identifier_field: label
+    summary: '{{label}}'
+    fields:
+      - name: id
+        label: Short ID
+        widget: string
+        hint: Lowercase letters, numbers and hyphens only, e.g. `pump`. Do not change it while conditions use it.
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and hyphens only (e.g. beta-blocker).']
+      - { name: label, label: Heading, widget: string, hint: 'e.g. Heart failure (Pump)' }
+
+singletons:
+  - name: settings
+    label: Site settings
+    icon: settings
+    file: docs/content/settings.json
+    format: json
+    fields:
+      - name: feedbackFormUrl
+        label: Feedback form link
+        widget: string
+        required: false
+        pattern: ['^https://', 'Paste the full link, starting with https://']
+        hint: 'Paste the link to your Google Form (in Google Forms: Send > link icon > Copy). Students see a "Give feedback" button that opens it. Leave blank to hide the feedback box.'
+      - { name: homeByline, label: Byline on the overview page, widget: text, required: false }
+      - { name: aboutByline, label: Byline on the Sources page, widget: text, required: false }
+      - name: sources
+        label: Source materials (Sources page)
+        widget: list
+        required: false
+        field: { name: item, label: Source, widget: string }

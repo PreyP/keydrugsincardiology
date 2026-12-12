@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Key Drugs in Cardiology · Editor</title>
+    <!--
+      Content editor (Sveltia CMS 5.7.5, a fixed copy kept in ./sveltia/ so it never
+      changes underneath us). The forms are defined in ./config.yml.
+    -->
+    <script>
+      window.CMS_MANUAL_INIT = true
+    </script>
+    <script src="sveltia/sveltia-cms.js"></script>
+  </head>
+  <body>
+    <script>
+      // On GitHub Pages (https://<owner>.github.io/<repo>/admin/) work out the
+      // repository from the page address, so the editor keeps working if the repo
+      // is moved to another account or renamed. Elsewhere (e.g. localhost), the
+      // repo named in config.yml is used.
+      ;(function () {
+        var config = {}
+        var host = location.hostname
+        var first = location.pathname.split('/').filter(Boolean)[0]
+        if (/\.github\.io$/i.test(host) && first && first !== 'admin') {
+          var owner = host.replace(/\.github\.io$/i, '')
+          var site = location.origin + '/' + first + '/'
+          config.backend = { name: 'github', repo: owner + '/' + first, auth_methods: ['token'] }
+          config.site_url = site
+          config.display_url = site
+        }
+        CMS.init({ config: config })
+      })()
+    </script>
+  </body>
+</html>

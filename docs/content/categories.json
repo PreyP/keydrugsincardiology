@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ischemic",
+    "label": "Ischemic disease (Plumbing)"
+  },
+  {
+    "id": "rhythm",
+    "label": "Arrhythmia (Electrical)"
+  },
+  {
+    "id": "pump",
+    "label": "Heart failure (Pump)"
+  }
+]

@@ -125,3 +125,4 @@ p { text-wrap: pretty; }
 .progress-strip { padding: 1.2rem 1.5rem; }
 .continue-banner { padding: 1.2rem 1.4rem; }
 .empty-note { border-radius: var(--radius-lg); }
+.load-error { padding: 1rem 1.35rem; margin: 1rem clamp(1rem, 4vw, 3rem) 0; border-left: 4px solid var(--caution); }
