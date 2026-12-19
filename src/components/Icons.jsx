@@ -116,3 +116,10 @@ export const Print = ({ size }) => (
     <rect x="6" y="14" width="12" height="8" rx="1" />
   </svg>
 )
+
+export const ExternalLink = ({ size }) => (
+  <svg {...base(size)}>
+    <path d="M14 3h7v7M21 3l-9 9" />
+    <path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+  </svg>
+)

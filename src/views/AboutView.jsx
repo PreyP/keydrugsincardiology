@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { drugClasses } from '../data/drugClasses.js'
+import { settings } from '../data/settings.js'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 
 // Every landmark trial in the module (all named in the source slides).
@@ -16,25 +18,23 @@ export default function AboutView() {
       </div>
 
       <h1>Sources and content notes</h1>
-      <p className="byline">
-        This module was created by Prey Patel and Md Riaz Mahmud (MD Class of 2028) with content
-        and support from Dr. Thakrar.
-      </p>
+      {settings.aboutByline && <p className="byline">{settings.aboutByline}</p>}
       <p className="lead">
         Every teaching point is adapted from the Queen's MEDS230 "Key Drugs in Cardiology" lectures
         and the DIL cases (Dr. Amar Thakrar). Material the slides do not cover is left out rather
         than added from other sources. This module is for education only and is not clinical guidance.
       </p>
 
-      <div className="card" style={{ padding: '1.35rem 1.5rem', marginBottom: '1.5rem' }}>
-        <h3 style={{ marginTop: 0 }}>Source materials</h3>
-        <ul style={{ marginBottom: 0 }}>
-          <li>Key Drugs in Cardiology - ischemic disease lecture (MEDS230)</li>
-          <li>Key Drugs in Cardiology - arrhythmia lecture (MEDS230)</li>
-          <li>Key Drugs in Cardiology - heart failure lecture (MEDS230)</li>
-          <li>DIL cases and answer key: stable angina, SVT, and heart failure</li>
-        </ul>
-      </div>
+      {settings.sources.length > 0 && (
+        <div className="card" style={{ padding: '1.35rem 1.5rem', marginBottom: '1.5rem' }}>
+          <h3 style={{ marginTop: 0 }}>Source materials</h3>
+          <ul style={{ marginBottom: 0 }}>
+            {settings.sources.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {trials.length > 0 && (
         <>
@@ -67,6 +67,11 @@ export default function AboutView() {
           </div>
         </>
       )}
+
+      <p className="muted" style={{ fontSize: '0.82rem', marginTop: '2rem' }}>
+        For editors: <a href="admin/">edit the content</a> ·{' '}
+        <Link to="/check">content check</Link>
+      </p>
     </div>
   )
 }
